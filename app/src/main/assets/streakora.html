@@ -309,7 +309,7 @@ function viewToday(){
     +'<div class="hero"><div class="ring">'+ringSVG(frac,104,11,'rgba(255,255,255,.28)','#fff')+'<div class="t"><b>'+done+'/'+total+'</b><span>done</span></div></div>'
     +'<div class="meta"><b>'+(total>0&&left<=0?"All done! 🎉":"You\'re on track")+'</b><p>'+(total===0?"Add your habits":(left<=0?"Great consistency.":left+' left today.'))+'<br>🔥 '+overallStreak()+'-day streak</p></div></div>'
     +'<div class="sec">Today\'s habits <span class="mut">'+Math.round(frac*100)+'%</span></div>'+hb
-    +'<div class="sec">Steps <button class="link" onclick="openSteps()">Edit</button></div>'
+    +'<div class="sec">Steps <span style="display:flex;gap:12px">'+(hasHealth()?'<button class="link" onclick="syncHealth()">↻ Sync Fit</button>':'')+'<button class="link" onclick="openSteps()">Edit</button></span></div>'
     +'<div class="card"><div style="display:flex;align-items:center;gap:14px"><div style="font-size:26px">👟</div><div style="flex:1;min-width:0">'
     +'<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:22px;font-weight:800">'+st.toLocaleString()+'</b><span style="font-size:12px;color:var(--muted)">goal '+sg.toLocaleString()+'</span></div>'
     +'<div class="gbar" style="margin-top:8px"><span style="width:'+spct+'%"></span></div></div></div></div>'
@@ -459,6 +459,8 @@ function openSteps(){
 function saveSteps(){ var v=parseInt(document.getElementById('sv').value,10); if(isNaN(v)||v<0)v=0; var g=parseInt(document.getElementById('sg').value,10); if(isNaN(g)||g<1)g=10000;
   state.steps[dayKey(0)]=v; state.stepGoal=g; save(); closeSheet(); render(); }
 window.setSteps=function(n){ try{ var v=parseInt(n,10); if(isNaN(v)||v<0)return; state.steps[dayKey(0)]=v; save(); if(current==='today')render(); }catch(e){} };
+function hasHealth(){ try{ return !!(window.Android && window.Android.available && window.Android.available()); }catch(e){ return false; } }
+function syncHealth(){ try{ if(window.Android && window.Android.syncSteps) window.Android.syncSteps(); }catch(e){} }
 
 /* food sheet (search -> qty) */
 function openFood(){ renderFoodSearch(""); document.getElementById('overlay').classList.add('show'); setTimeout(function(){var el=document.getElementById('fq'); if(el)el.focus();},50); }
@@ -510,4 +512,5 @@ function openName(){
 function saveName(){ state.name=(document.getElementById('un').value||"").trim(); save(); closeSheet(); render(); }
 
 render();
+try{ if(hasHealth()) syncHealth(); }catch(e){}
 </script>
