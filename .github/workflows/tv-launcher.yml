@@ -1,0 +1,43 @@
+name: Build TV Launcher
+
+on:
+  push:
+    paths:
+      - '.github/workflows/tv-launcher.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Clone CleanYourTV (upstream)
+        run: git clone --depth 1 https://github.com/Gathin23/cleanyourtv upstream
+
+      - name: Build launcher APK (release, debug-signed)
+        working-directory: upstream/launcher
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Upload APK (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvhome-apk
+          path: upstream/launcher/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Publish APK to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tv-launcher
+          name: CleanYourTV Launcher APK
+          files: upstream/launcher/app/build/outputs/apk/release/app-release.apk
